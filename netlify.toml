@@ -1,0 +1,16 @@
+[build]
+  publish = "public"
+  functions = "netlify/functions"
+
+# Admin panel lives at /adminpanel
+[[redirects]]
+  from = "/adminpanel"
+  to = "/admin.html"
+  status = 200
+  force = true
+
+[[headers]]
+  for = "/admin.html"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+    Cache-Control = "no-store"
