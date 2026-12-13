@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="en" data-theme="aurora" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AHMAX 📽️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ===== themes ===== */
+  :root { --blur: 22px; --radius: 20px; --a1: #7c5cff; --a2: #22d3ee; --a3: #ff5cc8; }
+  [data-theme="aurora"]   { --a1:#7c5cff; --a2:#22d3ee; --a3:#ff5cc8; }
+  [data-theme="sunset"]   { --a1:#ff7a45; --a2:#ff3d77; --a3:#ffc857; }
+  [data-theme="ocean"]    { --a1:#2f7bff; --a2:#00d4c8; --a3:#7be0ff; }
+  [data-theme="emerald"]  { --a1:#10b981; --a2:#a3e635; --a3:#22d3ee; }
+  [data-theme="rose"]     { --a1:#fb7185; --a2:#c084fc; --a3:#f9a8d4; }
+  [data-theme="midnight"] { --a1:#6366f1; --a2:#0ea5e9; --a3:#8b5cf6; }
+  [data-theme="ahmax"]    { --a1:#f5f5f5; --a2:#a3a3a3; --a3:#525252; }
+
+  [data-mode="dark"] {
+    --bg:#090a14; --text:#f4f6ff; --muted:rgba(232,238,255,.62);
+    --glass:rgba(255,255,255,.07); --glass2:rgba(255,255,255,.11); --glass-b:rgba(255,255,255,.16);
+    --shadow:0 10px 40px rgba(0,0,0,.35); --opt-bg:#171a2b; --blob-o:.55; --danger:#ff6b8a; --ok:#4ade80;
+  }
+  [data-mode="light"] {
+    --bg:#eaeefb; --text:#1a1d2e; --muted:#5a6179;
+    --glass:rgba(255,255,255,.55); --glass2:rgba(255,255,255,.75); --glass-b:rgba(255,255,255,.9);
+    --shadow:0 10px 40px rgba(60,70,120,.18); --opt-bg:#ffffff; --blob-o:.5; --danger:#d6336c; --ok:#15803d;
+  }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; }
+  body { background:var(--bg); color:var(--text); font:15px/1.55 'Inter',system-ui,sans-serif; display:flex; overflow:hidden; position:relative; }
+  button,input,select,textarea { font:inherit; color:inherit; }
+  button { cursor:pointer; }
+  h1,h2,h3,.brand { font-family:'Outfit','Inter',sans-serif; }
+
+  /* ===== animated background ===== */
+  .bg { position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+  .blob { position:absolute; width:46vmax; height:46vmax; border-radius:50%; filter:blur(90px); opacity:var(--blob-o); animation:float 22s ease-in-out infinite; }
+  .blob.b1 { background:var(--a1); top:-14vmax; left:-10vmax; }
+  .blob.b2 { background:var(--a2); bottom:-18vmax; right:-8vmax; animation-delay:-7s; animation-duration:27s; }
+  .blob.b3 { background:var(--a3); top:30%; left:40%; width:30vmax; height:30vmax; animation-delay:-13s; animation-duration:31s; opacity:calc(var(--blob-o) * .7); }
+  @keyframes float { 0%,100% { transform:translate(0,0) scale(1);} 33% { transform:translate(6vmax,4vmax) scale(1.12);} 66% { transform:translate(-4vmax,7vmax) scale(.94);} }
+  html[data-anim="off"] .blob, html[data-anim="off"] * { animation:none !important; transition:none !important; }
+  @media (prefers-reduced-motion:reduce) { .blob, * { animation:none !important; } }
+
+  /* ===== glass ===== */
+  .glass { background:var(--glass); -webkit-backdrop-filter:blur(var(--blur)) saturate(170%); backdrop-filter:blur(var(--blur)) saturate(170%);
+           border:1px solid var(--glass-b); box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.18); }
+  .btn { background:var(--glass2); border:1px solid var(--glass-b); border-radius:12px; padding:9px 14px; transition:transform .15s, border-color .2s, background .2s; }
+  .btn:hover { transform:translateY(-1px); border-color:var(--a2); }
+  .btn:active { transform:translateY(0) scale(.98); }
+  .btn.primary { background:linear-gradient(135deg,var(--a1),var(--a2)); border:0; color:#fff; font-weight:600; box-shadow:0 6px 22px color-mix(in srgb,var(--a1) 55%,transparent); }
+  .btn.primary:hover { box-shadow:0 8px 30px color-mix(in srgb,var(--a1) 75%,transparent); }
+  .btn.primary:disabled { opacity:.55; cursor:not-allowed; transform:none; }
+  .btn.danger { border-color:color-mix(in srgb,var(--danger) 60%,transparent); color:var(--danger); }
+  .btn.danger:hover { background:color-mix(in srgb,var(--danger) 18%,transparent); border-color:var(--danger); }
+  input[type=text], input[type=search], input[type=number], select, textarea {
+    background:var(--glass); border:1px solid var(--glass-b); border-radius:12px; outline:none; transition:border-color .2s, box-shadow .2s; }
+  input:focus, select:focus, textarea:focus { border-color:var(--a2); box-shadow:0 0 0 3px color-mix(in srgb,var(--a2) 25%,transparent); }
+  option { background:var(--opt-bg); color:var(--text); }
+
+  /* ===== sidebar ===== */
+  aside { width:300px; margin:14px 0 14px 14px; border-radius:var(--radius); display:flex; flex-direction:column; flex-shrink:0; z-index:2; transition:transform .3s cubic-bezier(.2,.8,.2,1); overflow:hidden; }
+  .brand { padding:18px 18px 10px; display:flex; align-items:center; gap:10px; font-weight:800; font-size:24px; letter-spacing:.5px; }
+  .brand span { background:linear-gradient(135deg,var(--a1),var(--a2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .side-actions { padding:0 12px 10px; display:flex; gap:8px; }
+  .side-actions .btn { flex:1; text-align:center; }
+  #search { margin:0 12px 10px; padding:10px 12px; width:calc(100% - 24px); }
+  #chatList { flex:1; overflow:auto; padding:0 8px 12px; }
+  .chat-item { display:flex; align-items:center; gap:4px; padding:10px 8px; border-radius:12px; cursor:pointer; transition:background .15s; animation:slideIn .25s both; }
+  .chat-item:hover { background:var(--glass2); }
+  .chat-item.active { background:color-mix(in srgb,var(--a1) 22%,transparent); border:1px solid color-mix(in srgb,var(--a1) 40%,transparent); }
+  .chat-item .t { flex:1; min-width:0; }
+  .chat-item b { display:block; font-size:13.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat-item small { display:block; color:var(--muted); font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .icon-btn { background:transparent; border:0; padding:4px 6px; border-radius:8px; opacity:.55; }
+  .icon-btn:hover { opacity:1; background:var(--glass); }
+  .side-foot { padding:10px 12px 14px; display:flex; gap:8px; border-top:1px solid var(--glass-b); }
+  @keyframes slideIn { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:none; } }
+
+  /* ===== main ===== */
+  main { flex:1; display:flex; flex-direction:column; min-width:0; z-index:1; position:relative; }
+  .banner { display:none; background:color-mix(in srgb,var(--danger) 20%,transparent); color:var(--danger); padding:10px 16px; text-align:center; font-size:13.5px; border-bottom:1px solid color-mix(in srgb,var(--danger) 40%,transparent); }
+  .top { margin:14px 14px 0; padding:12px 16px; border-radius:var(--radius); display:flex; align-items:center; gap:12px; }
+  .top h2 { flex:1; margin:0; font-size:18px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #thread { flex:1; overflow:auto; padding:12px 14px; }
+  #wrap { max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:14px; }
+  .msg { animation:slideIn .3s both; }
+  .bubble { background:var(--glass); border:1px solid var(--glass-b); border-radius:16px; padding:12px 16px; white-space:pre-wrap; word-break:break-word; }
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tag { font-size:11.5px; padding:3px 9px; border-radius:999px; background:var(--glass2); border:1px solid var(--glass-b); color:var(--muted); }
+  .tag.ahmax { background:linear-gradient(135deg,color-mix(in srgb,#fff 15%,transparent),color-mix(in srgb,#888 20%,transparent)); color:#fff; border-color:rgba(255,255,255,.25); }
+  .video-card { background:var(--glass); border:1px solid var(--glass-b); border-radius:16px; overflow:hidden; max-width:220px; }
+  .video-thumb { position:relative; cursor:pointer; background:#000; aspect-ratio:9/16; max-height:280px; display:block; }
+  .video-thumb video { width:100%; height:100%; object-fit:cover; display:block; pointer-events:none; }
+  .video-thumb .play-badge {
+    position:absolute; inset:0; display:grid; place-items:center;
+    background:rgba(0,0,0,.35); transition:background .2s;
+  }
+  .video-thumb:hover .play-badge { background:rgba(0,0,0,.5); }
+  .video-thumb .play-badge span {
+    width:48px; height:48px; border-radius:50%; background:rgba(255,255,255,.92);
+    display:grid; place-items:center; font-size:20px; color:#111; box-shadow:0 4px 18px rgba(0,0,0,.4);
+  }
+  .video-meta { padding:10px 12px; display:flex; flex-wrap:wrap; gap:6px; align-items:center; }
+  .status { font-size:12.5px; color:var(--muted); }
+  .status.ok { color:var(--ok); }
+  .status.err { color:var(--danger); }
+  .progress { height:4px; background:var(--glass-b); border-radius:2px; overflow:hidden; margin:0 12px 10px; }
+  .progress > i { display:block; height:100%; background:linear-gradient(90deg,var(--a1),var(--a2)); width:0%; transition:width .4s; }
+
+  /* full video player modal */
+  #playerModal .sheet { width:min(720px,100%); max-height:min(92vh,900px); }
+  #playerModal .bd { padding:0; background:#000; display:flex; align-items:center; justify-content:center; }
+  #playerModal video { width:100%; max-height:min(78vh,720px); display:block; background:#000; }
+  #playerModal .player-actions { padding:12px 16px; display:flex; flex-wrap:wrap; gap:8px; align-items:center; border-top:1px solid var(--glass-b); }
+
+  /* ===== composer ===== */
+  .composer { margin:0 14px 14px; padding:12px; border-radius:var(--radius); display:flex; flex-direction:column; gap:10px; }
+  #prompt { width:100%; min-height:52px; max-height:160px; resize:none; padding:12px 14px; line-height:1.45; }
+  .attach-row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .attach-chip { display:inline-flex; align-items:center; gap:6px; padding:4px 10px 4px 4px; border-radius:999px; background:var(--glass2); border:1px solid var(--glass-b); font-size:12.5px; }
+  .attach-chip img { width:28px; height:28px; object-fit:cover; border-radius:50%; }
+  .attach-chip button { background:transparent; border:0; opacity:.6; padding:0 2px; font-size:14px; }
+  .attach-chip button:hover { opacity:1; color:var(--danger); }
+  .opts { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+  .opts select, .opts .pill { padding:7px 10px; font-size:13px; border-radius:10px; }
+  .pill { display:inline-flex; align-items:center; gap:6px; background:var(--glass); border:1px solid var(--glass-b); }
+  .pill input[type=number] { width:42px; background:transparent; border:0; padding:0; text-align:center; }
+  .pill input[type=checkbox] { accent-color:var(--a1); }
+  .spacer { flex:1; }
+  .count { font-size:12.5px; color:var(--muted); }
+  .hint { text-align:center; font-size:12px; color:var(--muted); margin:-6px 14px 10px; }
+  .ahmax-on #send { background:linear-gradient(135deg,#1a1a1a,#555); box-shadow:0 6px 22px rgba(0,0,0,.45); }
+
+  /* ===== modals ===== */
+  .modal { position:fixed; inset:0; background:rgba(5,6,15,.55); backdrop-filter:blur(6px); display:none; place-items:center; z-index:20; padding:16px; }
+  .modal.open { display:grid; animation:fade .2s both; }
+  @keyframes fade { from { opacity:0; } to { opacity:1; } }
+  .sheet { width:min(520px,100%); max-height:min(86vh,720px); border-radius:var(--radius); display:flex; flex-direction:column; overflow:hidden; }
+  .sheet .hd { padding:16px 18px; display:flex; align-items:center; gap:12px; border-bottom:1px solid var(--glass-b); }
+  .sheet .hd h2 { margin:0; flex:1; font-size:18px; }
+  .sheet .bd { padding:16px 18px; overflow:auto; }
+  .sec { margin-bottom:22px; }
+  .sec h3 { margin:0 0 12px; font-size:14px; letter-spacing:.3px; text-transform:uppercase; color:var(--muted); font-weight:600; }
+  .swatches { display:grid; grid-template-columns:repeat(auto-fill,minmax(100px,1fr)); gap:8px; }
+  .sw { display:flex; flex-direction:column; align-items:center; gap:6px; padding:10px 6px; border-radius:12px; border:1px solid var(--glass-b); background:var(--glass); font-size:12px; text-transform:capitalize; }
+  .sw i { width:36px; height:36px; border-radius:50%; display:block; }
+  .sw.on { border-color:var(--a2); box-shadow:0 0 0 2px color-mix(in srgb,var(--a2) 40%,transparent); }
+  .rowset { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .rowset label { min-width:110px; font-size:13.5px; }
+  .seg { display:flex; background:var(--glass); border-radius:10px; border:1px solid var(--glass-b); overflow:hidden; }
+  .seg button { background:transparent; border:0; padding:8px 14px; font-size:13px; }
+  .seg button.on { background:color-mix(in srgb,var(--a1) 30%,transparent); font-weight:600; }
+  .switch { position:relative; width:44px; height:24px; }
+  .switch input { opacity:0; width:0; height:0; }
+  .switch span { position:absolute; inset:0; background:var(--glass-b); border-radius:999px; transition:.2s; }
+  .switch span:before { content:''; position:absolute; width:18px; height:18px; left:3px; top:3px; background:#fff; border-radius:50%; transition:.2s; }
+  .switch input:checked + span { background:linear-gradient(135deg,var(--a1),var(--a2)); }
+  .switch input:checked + span:before { transform:translateX(20px); }
+  .danger-zone { display:flex; flex-direction:column; gap:10px; }
+  .danger-zone p { margin:0; font-size:13px; color:var(--muted); }
+  #galleryGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:12px; }
+  #galleryGrid .g { background:var(--glass); border:1px solid var(--glass-b); border-radius:12px; overflow:hidden; font-size:12.5px; }
+  #galleryGrid video { width:100%; aspect-ratio:9/16; object-fit:cover; background:#000; }
+  #galleryGrid a { display:inline-block; margin:6px 10px 10px; color:var(--a2); }
+
+  /* ===== account / credits ===== */
+  .acct { margin:0 12px 10px; padding:12px 14px; border-radius:14px; background:var(--glass2); border:1px solid var(--glass-b); }
+  .acct-top { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .acct-name { font-weight:600; font-size:14px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .idchip { background:var(--glass); border:1px dashed var(--glass-b); border-radius:8px; padding:2px 8px; font:600 12px/1.6 ui-monospace,Menlo,Consolas,monospace; letter-spacing:1px; }
+  .idchip:hover { border-color:var(--a2); }
+  .acct-credits { display:flex; align-items:baseline; gap:6px; margin-top:6px; }
+  .acct-credits b { font-family:'Outfit',sans-serif; font-size:28px; line-height:1; }
+  .acct-credits span { color:var(--muted); font-size:13px; }
+  .acct small { display:block; margin-top:4px; color:var(--muted); font-size:12px; }
+  .low b { color:var(--danger); }
+  .gate { position:fixed; inset:0; background:rgba(5,6,15,.78); backdrop-filter:blur(10px); display:none; place-items:center; z-index:40; padding:16px; }
+  .gate.open { display:grid; animation:fade .2s both; }
+  .gate .sheet { width:min(420px,100%); }
+  .gate input[type=text] { width:100%; padding:12px 14px; font-size:16px; margin:12px 0 6px; }
+  .gate .err { color:var(--danger); font-size:13px; min-height:18px; }
+  .gate p { margin:0; color:var(--muted); font-size:14px; }
+
+  .toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); padding:12px 20px; border-radius:12px; opacity:0; pointer-events:none; transition:.25s; z-index:30; font-size:14px; white-space:nowrap; max-width:90vw; overflow:hidden; text-overflow:ellipsis; }
+  .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+  /* mobile */
+  @media (max-width:760px) {
+    aside { position:fixed; inset:0 auto 0 0; margin:0; border-radius:0; width:min(300px,86vw); transform:translateX(-105%); z-index:10; }
+    aside.open { transform:none; }
+    .top { margin:10px 10px 0; }
+    .composer { margin:0 10px 10px; }
+    #thread { padding:10px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg"><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div></div>
+
+<aside class="glass" id="side">
+  <div class="brand">📽️ <span>AHMAX</span></div>
+  <div class="acct" id="acct" style="display:none">
+    <div class="acct-top"><span class="acct-name" id="acctName"></span><button class="idchip" id="acctId" title="Your ID - tap to copy and send it to the admin"></button></div>
+    <div class="acct-credits"><b id="acctCredits">0</b><span id="acctUnit">credits</span></div>
+    <small id="acctNote"></small>
+  </div>
+  <div class="side-actions">
+    <button class="btn primary" id="newChat">＋ New chat</button>
+  </div>
+  <input type="search" id="search" placeholder="Search chats…">
+  <div id="chatList"></div>
+  <div class="side-foot">
+    <button class="btn" id="galleryBtn">🎞 Gallery</button>
+    <button class="btn" id="settingsBtn">⚙ Settings</button>
+    <button class="btn" id="modeBtn" title="Light / dark">🌗</button>
+  </div>
+</aside>
+
+<main>
+  <div class="banner" id="banner"></div>
+  <header class="top glass">
+    <button class="btn" id="menuBtn">☰</button>
+    <h2 id="title">New chat</h2>
+    <span class="pill" id="topCredits" title="Your credits" style="padding:6px 10px;font-size:13px;display:none"></span>
+    <button class="btn" id="exportBtn" title="Download this chat as JSON">⬇ Export</button>
+  </header>
+  <div id="thread"><div class="wrap" id="wrap"></div></div>
+
+  <div class="composer glass">
+    <textarea id="prompt" rows="2" placeholder="Type your video idea… Describe one complete video; use line breaks for story details"></textarea>
+    <div class="attach-row" id="attachRow"></div>
+    <div class="opts">
+      <select id="aspect" title="Format">
+        <option value="vertical">📱 9:16</option>
+        <option value="horizontal">🖥 16:9</option>
+        <option value="square">⬜ 1:1</option>
+      </select>
+      <select id="style" title="Visual style">
+        <option value="cinematic">🎬 Cinematic</option>
+        <option value="anime">🌸 Anime</option>
+        <option value="realistic">📷 Realistic</option>
+        <option value="cartoon">🎨 Cartoon</option>
+        <option value="minimal">✏️ Minimal</option>
+        <option value="neon">🌃 Neon</option>
+        <option value="ahmax">⚫ Ahmax (stick figures)</option>
+        <option value="none">No style</option>
+      </select>
+      <select id="voice" title="Generated audio">
+        <option value="none">🔇 No voice</option>
+        <option value="auto">🔊 Generate natural audio</option>
+      </select>
+      <label class="pill" title="Total length of the generated video">⏱ <input type="number" id="secs" min="3" max="10" step="1" value="5"> sec/video</label>
+      <label class="pill" title="Camera movement style"><input type="checkbox" id="motion" checked> Motion</label>
+      <button class="btn" id="attachBtn" title="Attach image / file" style="padding:6px 10px;font-size:13px">📎 Attach</button>
+      <span class="spacer"></span>
+      <span class="count" id="count">0 lines</span>
+      <button class="btn primary" id="send">Generate ✨</button>
+    </div>
+  </div>
+  <div class="hint" id="hint">Enter = generate · Shift+Enter = new line · up to 8 prompt lines</div>
+</main>
+
+<!-- video player modal -->
+<div class="modal" id="playerModal">
+  <div class="sheet glass">
+    <div class="hd"><h2>▶ Video</h2><button class="btn" data-close="playerModal">Close</button></div>
+    <div class="bd"><video id="playerVideo" controls playsinline></video></div>
+    <div class="player-actions">
+      <a class="btn" id="playerDownload" href="#" download target="_blank" rel="noopener">⬇ Download</a>
+      <button class="btn" id="playerCopy">Copy link</button>
+    </div>
+  </div>
+</div>
+
+<!-- gallery -->
+<div class="modal" id="gallery">
+  <div class="sheet glass" style="width:min(860px,100%)">
+    <div class="hd"><h2>🎞 My videos</h2><button class="btn" data-close="gallery">Close</button></div>
+    <div class="bd"><div id="galleryGrid"></div></div>
+  </div>
+</div>
+
+<!-- settings -->
+<div class="modal" id="settings">
+  <div class="sheet glass">
+    <div class="hd"><h2>⚙ Settings</h2><button class="btn" data-close="settings">Done</button></div>
+    <div class="bd">
+      <div class="sec">
+        <h3>Prompt only mode</h3>
+        <div class="rowset">
+          <label style="flex:1"><b>When ON:</b> all options are turned off (no voice, no style, no motion, no captions). Only your prompt is used. Best if text keeps appearing in videos.</label>
+          <label class="switch"><input type="checkbox" id="promptOnlyToggle"><span></span></label>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>Ahmax mode</h3>
+        <div class="rowset">
+          <label style="flex:1">When ON, every prompt is rendered in the black-background stick-figure style (like your sample video).</label>
+          <label class="switch"><input type="checkbox" id="ahmaxToggle"><span></span></label>
+        </div>
+        <p style="margin:10px 0 0;font-size:12.5px;color:var(--muted)">You can still pick the “⚫ Ahmax” style manually even when this toggle is off.</p>
+      </div>
+      <div class="sec">
+        <h3>Theme</h3>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="sec">
+        <h3>Look &amp; feel</h3>
+        <div style="display:grid;gap:14px">
+          <div class="rowset"><label>Mode</label>
+            <div class="seg" id="modeSeg"><button data-mode="dark">🌙 Dark</button><button data-mode="light">☀️ Light</button></div></div>
+          <div class="rowset"><label>Glass blur</label><input type="range" id="blur" min="0" max="45" value="22"><span id="blurVal" class="count">22px</span></div>
+          <div class="rowset"><label>Custom accent</label><input type="color" id="accent" value="#7c5cff"><button class="btn" id="accentReset" style="padding:6px 12px;font-size:13px">Reset</button></div>
+          <div class="rowset"><label>Animations</label><label class="switch"><input type="checkbox" id="animToggle" checked><span></span></label></div>
+        </div>
+      </div>
+      <div class="sec">
+        <h3>Default video options</h3>
+        <div class="rowset"><span class="count" style="flex:1">Set the options below the prompt box how you like, then save them as your defaults.</span>
+          <button class="btn" id="saveDefaults">Save current as default</button></div>
+      </div>
+      <div class="sec">
+        <h3>Your data</h3>
+        <div class="danger-zone">
+          <p>Remove every generated video from all your chats. Your chats stay.</p>
+          <button class="btn danger" id="delVideos">🗑 Delete all videos</button>
+          <p>Remove every chat and every video. This cannot be undone.</p>
+          <button class="btn danger" id="delChats">⚠ Delete everything</button>
+        </div>
+      </div>
+      <div class="sec"><div class="count">AHMAX 📽️ · stick-figure mode ready</div></div>
+    </div>
+  </div>
+</div>
+<div class="gate" id="gate">
+  <div class="sheet glass">
+    <div class="hd"><h2>👋 Welcome to AHMAX</h2></div>
+    <div class="bd">
+      <p id="gateMsg">What's your name? You get free credits every day to make videos.</p>
+      <input type="text" id="gateName" maxlength="30" placeholder="Your name" autocomplete="name">
+      <div class="err" id="gateErr"></div>
+      <button class="btn primary" id="gateBtn" style="width:100%;margin-top:6px;padding:12px">Start</button>
+    </div>
+  </div>
+</div>
+<div class="toast glass" id="toast"></div>
+<input type="file" id="fileInput" accept="image/*,video/mp4,.json" multiple hidden>
+
+<script>
+const $ = (id) => document.getElementById(id);
+let chats = [], current = null, pollers = {}, pendingFiles = [];
+const EXAMPLES = [
+  { label: '🚀 Astronaut story', text: "An astronaut walks across a red desert planet\nA glowing blue flower on the red sand\nThe flower blooms and lights up the whole sky" },
+  { label: '👮 Stick man vs cops', text: "A black stick man sneaks out of a bakery with a giant donut, white doodle background\nTwo stick man cops in blue hats spot him and gasp\nThe stick man runs fast with speed lines while cops chase him\nAll three sit on the curb sharing the donut, laughing" },
+  { label: '⚫ Ahmax sample style', text: "Three stick figures in brown hoodies standing on a pure black background, one is talking excitedly\nThe middle stick figure is laughing hard while the others look unimpressed\nThe laughing stick figure is now surrounded by many bored stick figures\nClose up of the stick figure looking shocked with a sweat drop\nThe stick figure looks sad and holds his chin, alone" },
+];
+
+/* ---------- helpers ---------- */
+const USER_KEY = 'ahmax_user';
+let me = null, booted = false;
+const getUser = () => { try { return JSON.parse(localStorage.getItem(USER_KEY)); } catch { return null; } };
+const authHeaders = () => { const u = getUser(); return u && u.token ? { 'x-user-token': u.token } : {}; };
+async function api(path, opts = {}) {
+  const res = await fetch('/api' + path, { ...opts, headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && data.code === 'no_user') { localStorage.removeItem(USER_KEY); showGate(); }
+  if (!res.ok) { const err = new Error(data.error || 'Request failed'); err.status = res.status; err.data = data; throw err; }
+  return data;
+}
+
+/* ---------- name gate + credits ---------- */
+let gatePromise = null, gateDone = null;
+function showGate(msg) {
+  if (!gatePromise) gatePromise = new Promise((r) => { gateDone = r; });
+  if (msg) $('gateMsg').textContent = msg;
+  $('gate').classList.add('open');
+  setTimeout(() => $('gateName').focus(), 60);
+  return gatePromise;
+}
+async function submitGate() {
+  const name = $('gateName').value.trim();
+  if (name.length < 2) { $('gateErr').textContent = 'Please enter your name (at least 2 letters).'; return; }
+  $('gateBtn').disabled = true; $('gateErr').textContent = '';
+  try {
+    const res = await fetch('/api/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name }) });
+    const u = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(u.error || 'Could not sign you in');
+    localStorage.setItem(USER_KEY, JSON.stringify({ id: u.id, token: u.token, name: u.name }));
+    localStorage.removeItem('lastChat');
+    me = u; renderMe();
+    $('gate').classList.remove('open');
+    const done = gateDone; gatePromise = null; gateDone = null;
+    if (done) done();
+    toast(`Welcome ${u.name}! You have ${u.credits} credits`);
+    if (booted) location.reload();
+  } catch (e) { $('gateErr').textContent = e.message; }
+  $('gateBtn').disabled = false;
+}
+$('gateBtn').onclick = submitGate;
+$('gateName').addEventListener('keydown', (e) => { if (e.key === 'Enter') submitGate(); });
+
+function setSendLabel() {
+  const b = $('send'); if (b.disabled) return;
+  b.textContent = me && !me.free ? `Generate ✨ ${me.cost} credits` : 'Generate ✨';
+}
+function renderMe() {
+  if (!me) return;
+  $('acct').style.display = '';
+  $('acctName').textContent = me.name;
+  $('acctId').textContent = me.id;
+  $('acctCredits').textContent = me.free ? '∞' : me.credits;
+  $('acctUnit').textContent = me.free ? 'free mode' : 'credits';
+  $('acctNote').textContent = me.free ? 'Videos cost you nothing' : `${me.cost} credits per video · refills to ${me.dailyCredits} every day`;
+  $('acct').classList.toggle('low', !me.free && me.credits < me.cost);
+  $('topCredits').style.display = '';
+  $('topCredits').textContent = me.free ? '💎 ∞' : `💎 ${me.credits}`;
+  $('hint').textContent = `Enter = generate · Shift+Enter = new line · ${me.free ? 'free mode' : me.cost + ' credits per video'}`;
+  setSendLabel();
+}
+async function refreshMe() { try { me = await api('/me'); renderMe(); } catch {} }
+async function ensureUser() {
+  if (getUser()) {
+    try { me = await api('/me'); renderMe(); return; } catch (e) { if (e.status !== 401) return; }
+  }
+  await showGate();
+}
+$('acctId').onclick = () => { navigator.clipboard.writeText(me.id).then(() => toast('ID copied: ' + me.id)); };
+setInterval(refreshMe, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshMe(); });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('show'), 2400); }
+
+/* ---------- preferences (theme etc.) ---------- */
+const THEMES = {
+  aurora: ['#7c5cff', '#22d3ee', '#ff5cc8'],
+  sunset: ['#ff7a45', '#ff3d77', '#ffc857'],
+  ocean: ['#2f7bff', '#00d4c8', '#7be0ff'],
+  emerald: ['#10b981', '#a3e635', '#22d3ee'],
+  rose: ['#fb7185', '#c084fc', '#f9a8d4'],
+  midnight: ['#6366f1', '#0ea5e9', '#8b5cf6'],
+  ahmax: ['#f5f5f5', '#a3a3a3', '#525252'],
+};
+let prefs = Object.assign(
+  { theme: 'aurora', mode: 'dark', blur: 22, accent: '', anim: true, ahmaxMode: false, promptOnly: false, defaults: null },
+  JSON.parse(localStorage.getItem('ahmax_prefs') || '{}')
+);
+function savePrefs() { localStorage.setItem('ahmax_prefs', JSON.stringify(prefs)); }
+
+function applyPrefs() {
+  const r = document.documentElement;
+  // Clear previous custom accent so theme variables can take effect again
+  r.style.removeProperty('--a1');
+  r.style.removeProperty('--a2');
+  r.style.removeProperty('--a3');
+
+  r.dataset.theme = prefs.theme || 'aurora';
+  r.dataset.mode = prefs.mode || 'dark';
+  r.dataset.anim = prefs.anim ? 'on' : 'off';
+  r.style.setProperty('--blur', (prefs.blur ?? 22) + 'px');
+
+  // Custom accent overrides only --a1 so the rest of the theme still works
+  if (prefs.accent) r.style.setProperty('--a1', prefs.accent);
+
+  $('blur').value = prefs.blur ?? 22;
+  $('blurVal').textContent = (prefs.blur ?? 22) + 'px';
+  $('accent').value = prefs.accent || (THEMES[prefs.theme] && THEMES[prefs.theme][0]) || '#7c5cff';
+  $('animToggle').checked = prefs.anim !== false;
+  $('ahmaxToggle').checked = !!prefs.ahmaxMode;
+  if ($('promptOnlyToggle')) $('promptOnlyToggle').checked = !!prefs.promptOnly;
+  document.body.classList.toggle('ahmax-on', !!prefs.ahmaxMode);
+  document.body.classList.toggle('prompt-only', !!prefs.promptOnly);
+
+  document.querySelectorAll('#modeSeg button').forEach((b) => b.classList.toggle('on', b.dataset.mode === prefs.mode));
+  document.querySelectorAll('.sw').forEach((b) => b.classList.toggle('on', b.dataset.theme === prefs.theme));
+
+  // Prompt-only: disable all extra controls
+  const extraIds = ['style', 'voice', 'motion', 'ahmaxToggle'];
+  extraIds.forEach((id) => {
+    const el = $(id);
+    if (!el) return;
+    el.disabled = !!prefs.promptOnly;
+  });
+  if (prefs.promptOnly) {
+    $('voice').value = 'none';
+    $('style').value = 'none';
+    $('motion').checked = false;
+  }
+}
+
+$('swatches').innerHTML = Object.entries(THEMES).map(([k, c]) =>
+  `<button class="sw" data-theme="${k}" type="button"><i style="background:linear-gradient(135deg,${c[0]},${c[1]},${c[2]})"></i>${k}</button>`
+).join('');
+$('swatches').onclick = (e) => {
+  const b = e.target.closest('.sw');
+  if (!b) return;
+  prefs.theme = b.dataset.theme;
+  prefs.accent = ''; // reset custom so the new theme is fully visible
+  savePrefs();
+  applyPrefs();
+};
+$('modeSeg').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  prefs.mode = b.dataset.mode;
+  savePrefs();
+  applyPrefs();
+};
+$('modeBtn').onclick = () => {
+  prefs.mode = prefs.mode === 'dark' ? 'light' : 'dark';
+  savePrefs();
+  applyPrefs();
+};
+$('blur').oninput = (e) => { prefs.blur = Number(e.target.value); savePrefs(); applyPrefs(); };
+$('accent').oninput = (e) => { prefs.accent = e.target.value; savePrefs(); applyPrefs(); };
+$('accentReset').onclick = () => { prefs.accent = ''; savePrefs(); applyPrefs(); };
+$('animToggle').onchange = (e) => { prefs.anim = e.target.checked; savePrefs(); applyPrefs(); };
+$('ahmaxToggle').onchange = (e) => {
+  prefs.ahmaxMode = e.target.checked;
+  savePrefs();
+  applyPrefs();
+  if (prefs.ahmaxMode) {
+    $('style').value = 'ahmax';
+    toast('Ahmax mode ON — stick-figure black background style');
+  } else {
+    toast('Ahmax mode OFF');
+  }
+};
+$('promptOnlyToggle').onchange = (e) => {
+  prefs.promptOnly = e.target.checked;
+  if (prefs.promptOnly) {
+    prefs.ahmaxMode = false;
+    $('voice').value = 'none';
+    $('style').value = 'none';
+    $('motion').checked = false;
+  }
+  savePrefs();
+  applyPrefs();
+  toast(prefs.promptOnly
+    ? 'Prompt only ON — style, voice, motion & captions all off'
+    : 'Prompt only OFF — options available again');
+};
+
+function readComposer() {
+  return {
+    aspect: $('aspect').value,
+    style: $('style').value,
+    voice: $('voice').value,
+    secs: Number($('secs').value) || 4,
+    captions: false,
+    motion: $('motion').checked,
+  };
+}
+function writeComposer(d) {
+  if (!d) return;
+  if (d.aspect) $('aspect').value = d.aspect;
+  if (d.style) $('style').value = d.style;
+  if (d.voice) $('voice').value = d.voice;
+  if (d.secs != null) $('secs').value = d.secs;
+  if (d.motion != null) $('motion').checked = d.motion !== false;
+}
+$('saveDefaults').onclick = () => {
+  prefs.defaults = readComposer();
+  savePrefs();
+  toast('Saved as your default options ✓');
+};
+$('delVideos').onclick = async () => {
+  if (!confirm('Delete ALL generated videos from every chat?')) return;
+  await api('/clear', { method: 'POST', body: { what: 'videos' } });
+  toast('All videos deleted');
+  if (current) await openChat(current);
+  loadChats();
+};
+$('delChats').onclick = async () => {
+  if (!confirm('Delete EVERYTHING (all chats and videos)? This cannot be undone.')) return;
+  await api('/clear', { method: 'POST', body: { what: 'chats' } });
+  current = null;
+  localStorage.removeItem('lastChat');
+  toast('Everything deleted');
+  $('settings').classList.remove('open');
+  await openLatestOrNew();
+};
+
+/* ---------- sidebar ---------- */
+async function loadChats() {
+  const q = $('search').value.trim();
+  chats = await api('/chats' + (q ? '?q=' + encodeURIComponent(q) : ''));
+  $('chatList').innerHTML = chats.map((c, i) => `
+    <div class="chat-item ${c.id === current ? 'active' : ''}" data-id="${c.id}" style="animation-delay:${Math.min(i, 8) * 30}ms">
+      <div class="t"><b>${c.pinned ? '📌 ' : ''}${esc(c.title)}</b><small>${esc(c.preview || 'Empty chat')}</small></div>
+      <button class="icon-btn" data-act="pin" title="Pin">📌</button>
+      <button class="icon-btn" data-act="rename" title="Rename">✏️</button>
+      <button class="icon-btn" data-act="del" title="Delete">🗑</button>
+    </div>`).join('') || '<div class="count" style="padding:16px;text-align:center">No chats yet</div>';
+}
+$('chatList').addEventListener('click', async (e) => {
+  const item = e.target.closest('.chat-item'); if (!item) return;
+  const id = item.dataset.id, act = e.target.dataset.act;
+  if (act === 'pin') {
+    const c = chats.find((x) => x.id === id);
+    await api('/chats/' + id, { method: 'PATCH', body: { pinned: !c.pinned } });
+    return loadChats();
+  }
+  if (act === 'rename') {
+    const t = prompt('Rename chat', chats.find((x) => x.id === id).title);
+    if (t) {
+      await api('/chats/' + id, { method: 'PATCH', body: { title: t } });
+      if (id === current) $('title').textContent = t;
+      loadChats();
+    }
+    return;
+  }
+  if (act === 'del') {
+    if (!confirm('Delete this chat?')) return;
+    await api('/chats/' + id, { method: 'DELETE' });
+    if (id === current) { current = null; await openLatestOrNew(); }
+    return loadChats();
+  }
+  openChat(id);
+  $('side').classList.remove('open');
+});
+let st; $('search').addEventListener('input', () => { clearTimeout(st); st = setTimeout(loadChats, 250); });
+
+/* ---------- thread ---------- */
+function msgHtml(m) {
+  if (m.role === 'user') {
+    const o = m.options || {};
+    const attachHtml = (m.attachments || []).map((a) =>
+      `<span class="tag">📎 ${esc(a.name || a.id)}</span>`
+    ).join('');
+    return `<div class="msg" id="m-${m.id}"><div class="bubble">${esc(m.text)}</div>
+      <div class="tags">
+        <span class="tag">${esc(o.aspect || '')}</span>
+        <span class="tag">${esc(o.style || '')}</span>
+        <span class="tag">${o.voice === 'none' ? 'no audio' : 'generated audio'}</span>
+        <span class="tag">${o.sceneSeconds || 5}s/video</span>
+        ${o.motion !== false ? '<span class="tag">motion</span>' : ''}
+        ${o.ahmaxMode ? '<span class="tag ahmax">Ahmax mode</span>' : ''}
+        ${attachHtml}
+      </div></div>`;
+  }
+  const v = m.video || {};
+  let body = '';
+  if (v.status === 'done' && v.url) {
+    body = `<div class="video-card">
+      <div class="video-thumb" data-play="${esc(v.url)}" title="Click to play">
+        <video src="${esc(v.url)}" muted preload="metadata" playsinline></video>
+        <div class="play-badge"><span>▶</span></div>
+      </div>
+      <div class="video-meta">
+        <span class="status ok">Ready · ${v.duration || '?'}s</span>
+        <button class="btn" data-reuse="${m.id}">Reuse</button>
+      </div></div>`;
+  } else if (v.status === 'error') {
+    body = `<div class="video-card"><div class="video-meta"><span class="status err">Error: ${esc(v.error || 'failed')}${v.refunded ? ' · credits returned' : ''}</span></div></div>`;
+  } else {
+    const pct = Math.min(99, Number(v.progress) || 8);
+    body = `<div class="video-card"><div class="video-meta"><span class="status" id="st-${m.id}">${v.status === 'generating' ? 'Generating real AI video…' : 'Finishing video…'} ${pct}%</span></div>
+      <div class="progress"><i id="pg-${m.id}" style="width:${pct}%"></i></div></div>`;
+  }
+  return `<div class="msg" id="m-${m.id}">${body}</div>`;
+}
+
+function openPlayer(url) {
+  const vid = $('playerVideo');
+  vid.src = url;
+  $('playerDownload').href = url;
+  $('playerModal').classList.add('open');
+  vid.play().catch(() => {});
+}
+function closePlayer() {
+  const vid = $('playerVideo');
+  vid.pause();
+  vid.removeAttribute('src');
+  vid.load();
+  $('playerModal').classList.remove('open');
+}
+
+function bindThreadActions(messages) {
+  const wrap = $('wrap');
+  wrap.querySelectorAll('[data-play]').forEach((el) => {
+    el.onclick = () => openPlayer(el.dataset.play);
+  });
+  wrap.querySelectorAll('[data-reuse]').forEach((b) => {
+    b.onclick = () => {
+      const msg = messages.find((x) => x.id === b.dataset.reuse);
+      if (msg && msg.video && msg.video.options) writeComposer({
+        aspect: msg.video.options.aspect,
+        style: msg.video.options.style,
+        voice: msg.video.options.voice,
+        secs: msg.video.options.sceneSeconds,
+        motion: msg.video.options.motion,
+      });
+      if (msg) $('prompt').value = msg.text;
+      autosize(); updateCount();
+      toast('Settings & prompt loaded');
+    };
+  });
+}
+
+function renderThread(messages) {
+  const wrap = $('wrap');
+  if (!messages || !messages.length) {
+    wrap.innerHTML = `<div class="msg"><div class="bubble" style="color:var(--muted)">
+      Type an idea below and hit <b>Generate</b>. Describe one complete video.<br>
+      Turn on <b>Ahmax mode</b> in Settings for the black stick-figure look.
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+      ${EXAMPLES.map((ex) => `<button class="btn" data-ex="${esc(ex.label)}">${esc(ex.label)}</button>`).join('')}
+    </div></div>`;
+    wrap.querySelectorAll('[data-ex]').forEach((btn) => {
+      btn.onclick = () => {
+        const ex = EXAMPLES.find((x) => x.label === btn.dataset.ex);
+        if (ex) { $('prompt').value = ex.text; autosize(); updateCount(); $('prompt').focus(); }
+      };
+    });
+    return;
+  }
+  wrap.innerHTML = messages.map(msgHtml).join('');
+  bindThreadActions(messages);
+}
+
+async function openChat(id) {
+  current = id;
+  localStorage.setItem('lastChat', id);
+  const data = await api('/chats/' + id);
+  $('title').textContent = data.title;
+  renderThread(data.messages);
+  loadChats();
+  data.messages.forEach((m) => {
+    if (m.video && ['running', 'starting', 'generating'].includes(m.video.status)) poll(id, m.id);
+  });
+  $('thread').scrollTop = $('thread').scrollHeight;
+}
+async function openLatestOrNew() {
+  await loadChats();
+  const last = localStorage.getItem('lastChat');
+  if (last && chats.some((c) => c.id === last)) return openChat(last);
+  if (chats.length) return openChat(chats[0].id);
+  const c = await api('/chats', { method: 'POST' });
+  return openChat(c.id);
+}
+
+/* ---------- polling ---------- */
+function poll(chatId, msgId) {
+  const key = chatId + ':' + msgId;
+  if (pollers[key]) return;
+  pollers[key] = setInterval(async () => {
+    try {
+      const msg = await api(`/chats/${chatId}/messages/${msgId}/status`);
+      const el = $('m-' + msgId);
+      if (!el) return;
+      if (msg.video.status === 'done' || msg.video.status === 'error') {
+        clearInterval(pollers[key]); delete pollers[key];
+        if (msg.video.status === 'error') { refreshMe(); if (msg.video.refunded) toast('Video failed - your credits were returned'); }
+        el.outerHTML = msgHtml(msg);
+        // re-bind play / reuse on the new node
+        const newEl = $('m-' + msgId);
+        if (newEl) {
+          newEl.querySelectorAll('[data-play]').forEach((thumb) => {
+            thumb.onclick = () => openPlayer(thumb.dataset.play);
+          });
+          newEl.querySelectorAll('[data-reuse]').forEach((b) => {
+            b.onclick = () => {
+              if (msg.video && msg.video.options) writeComposer({
+                aspect: msg.video.options.aspect,
+                style: msg.video.options.style,
+                voice: msg.video.options.voice,
+                secs: msg.video.options.sceneSeconds,
+                motion: msg.video.options.motion,
+              });
+              $('prompt').value = msg.text || '';
+              autosize(); updateCount();
+              toast('Settings & prompt loaded');
+            };
+          });
+        }
+        return;
+      }
+      const pct = Math.min(99, Number(msg.video.progress) || 10);
+      const st = $('st-' + msgId); if (st) st.textContent = `${msg.video.status === 'generating' ? 'Generating real AI video…' : 'Finishing video…'} ${pct}%`;
+      const pg = $('pg-' + msgId); if (pg) pg.style.width = pct + '%';
+    } catch {}
+  }, 2500);
+}
+
+/* ---------- composer helpers ---------- */
+function autosize() {
+  const t = $('prompt');
+  t.style.height = 'auto';
+  t.style.height = Math.min(160, Math.max(52, t.scrollHeight)) + 'px';
+}
+function updateCount() {
+  const text = $('prompt').value.trim();
+  let n = text ? text.split(/\n+/).filter(Boolean).length : 0;
+  if (n < 2 && text) n = text.split(/(?<=[.!?])\s+/).filter(Boolean).length || 1;
+  $('count').textContent = Math.min(8, n) + ' line' + (n === 1 ? '' : 's');
+}
+$('prompt').addEventListener('input', () => { autosize(); updateCount(); });
+$('prompt').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); generate(); }
+});
+
+/* ---------- attach files ---------- */
+function renderAttaches() {
+  $('attachRow').innerHTML = pendingFiles.map((f, i) => {
+    const isImg = f.type && f.type.startsWith('image/');
+    return `<span class="attach-chip" data-i="${i}">
+      ${isImg && f.preview ? `<img src="${f.preview}" alt="">` : '📎'}
+      ${esc(f.name)}
+      <button type="button" title="Remove">×</button>
+    </span>`;
+  }).join('');
+  $('attachRow').querySelectorAll('button').forEach((btn) => {
+    btn.onclick = () => {
+      const i = Number(btn.closest('.attach-chip').dataset.i);
+      if (pendingFiles[i] && pendingFiles[i].preview) URL.revokeObjectURL(pendingFiles[i].preview);
+      pendingFiles.splice(i, 1);
+      renderAttaches();
+    };
+  });
+}
+$('attachBtn').onclick = () => $('fileInput').click();
+$('fileInput').onchange = async () => {
+  const files = Array.from($('fileInput').files || []);
+  $('fileInput').value = '';
+  for (const file of files.slice(0, 6 - pendingFiles.length)) {
+    const entry = { name: file.name, type: file.type, size: file.size, file, preview: null, uploaded: null };
+    if (file.type.startsWith('image/')) entry.preview = URL.createObjectURL(file);
+    pendingFiles.push(entry);
+  }
+  renderAttaches();
+};
+
+async function uploadPending() {
+  const out = [];
+  for (const f of pendingFiles) {
+    if (f.uploaded) { out.push(f.uploaded); continue; }
+    const res = await fetch('/api/upload', {
+      method: 'POST',
+      headers: { 'x-filename': f.name, 'Content-Type': 'application/octet-stream', ...authHeaders() },
+      body: f.file,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Upload failed');
+    f.uploaded = { id: data.id, name: data.name, url: data.url };
+    out.push(f.uploaded);
+  }
+  return out;
+}
+
+/* ---------- generate ---------- */
+async function generate() {
+  const prompt = $('prompt').value.trim();
+  if (!prompt) return toast('Write a prompt first');
+  if (!current) await openLatestOrNew();
+  $('send').disabled = true;
+  $('send').textContent = 'Working…';
+  try {
+    let attachments = [];
+    if (pendingFiles.length) {
+      attachments = await uploadPending();
+    }
+    const secs = Number($('secs').value) || 4;
+    const promptOnly = !!prefs.promptOnly;
+    const out = await api(`/chats/${current}/generate`, {
+      method: 'POST',
+      body: {
+        prompt,
+        aspect: $('aspect').value,
+        style: promptOnly ? 'none' : (prefs.ahmaxMode ? 'ahmax' : $('style').value),
+        voice: promptOnly ? 'none' : $('voice').value,
+        captions: false,
+        motion: promptOnly ? false : $('motion').checked,
+        sceneSeconds: secs,
+        ahmaxMode: promptOnly ? false : !!prefs.ahmaxMode,
+        attachments,
+      },
+    });
+    // clear attachments after successful send
+    pendingFiles.forEach((f) => { if (f.preview) URL.revokeObjectURL(f.preview); });
+    pendingFiles = [];
+    renderAttaches();
+
+    $('wrap').insertAdjacentHTML('beforeend', msgHtml(out.userMsg) + msgHtml(out.botMsg));
+    // bind any play/reuse on newly inserted messages
+    const wrap = $('wrap');
+    wrap.querySelectorAll('[data-play]').forEach((el) => {
+      if (!el._bound) { el._bound = true; el.onclick = () => openPlayer(el.dataset.play); }
+    });
+    wrap.querySelectorAll('[data-reuse]').forEach((b) => {
+      if (!b._bound) {
+        b._bound = true;
+        b.onclick = () => {
+          const opts = (out.botMsg.video && out.botMsg.video.options) || {};
+          writeComposer({
+            aspect: opts.aspect, style: opts.style, voice: opts.voice,
+            secs: opts.sceneSeconds, motion: opts.motion,
+          });
+          $('prompt').value = out.userMsg.text || '';
+          autosize(); updateCount();
+          toast('Settings & prompt loaded');
+        };
+      }
+    });
+    if (me && typeof out.credits === 'number') { me.credits = out.credits; renderMe(); }
+    $('title').textContent = out.title;
+    $('prompt').value = '';
+    autosize();
+    updateCount();
+    $('thread').scrollTop = $('thread').scrollHeight;
+    if (['running', 'starting', 'generating'].includes(out.botMsg.video.status)) poll(current, out.botMsg.id);
+    loadChats();
+  } catch (e) {
+    toast('⚠ ' + e.message);
+    if (e.status === 402) refreshMe();
+  }
+  $('send').disabled = false;
+  setSendLabel();
+}
+$('send').onclick = generate;
+
+/* ---------- misc ---------- */
+$('newChat').onclick = async () => {
+  const c = await api('/chats', { method: 'POST' });
+  await openChat(c.id);
+  $('side').classList.remove('open');
+  $('prompt').focus();
+};
+$('menuBtn').onclick = () => $('side').classList.toggle('open');
+$('exportBtn').onclick = async () => {
+  const c = await api(`/chats/${current}/export`);
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(c, null, 2)], { type: 'application/json' }));
+  a.download = (c.title || 'chat').replace(/[^\w-]+/g, '_') + '.json';
+  a.click();
+};
+$('galleryBtn').onclick = async () => {
+  const items = await api('/gallery');
+  $('galleryGrid').innerHTML = items.map((i) =>
+    `<div class="g"><video src="${esc(i.video.url)}" controls preload="metadata"></video>
+     <div style="margin:6px 2px">${esc(i.text.slice(0, 70))}</div>
+     <a href="${esc(i.video.url)}" download target="_blank" rel="noopener">⬇ Download</a></div>`
+  ).join('') || '<div class="count" style="padding:30px;text-align:center;grid-column:1/-1">No finished videos yet.</div>';
+  $('gallery').classList.add('open');
+  $('side').classList.remove('open');
+};
+$('settingsBtn').onclick = () => {
+  $('settings').classList.add('open');
+  $('side').classList.remove('open');
+};
+document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => {
+  const id = b.dataset.close;
+  if (id === 'playerModal') closePlayer();
+  else $(id).classList.remove('open');
+});
+document.querySelectorAll('.modal').forEach((m) => m.addEventListener('mousedown', (e) => {
+  if (e.target === m) {
+    if (m.id === 'playerModal') closePlayer();
+    else m.classList.remove('open');
+  }
+}));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if ($('playerModal').classList.contains('open')) closePlayer();
+    else document.querySelectorAll('.modal.open').forEach((m) => m.classList.remove('open'));
+  }
+});
+$('playerCopy').onclick = () => {
+  const url = $('playerVideo').src;
+  if (url) navigator.clipboard.writeText(url).then(() => toast('Link copied'));
+};
+
+(async function init() {
+  applyPrefs();
+  writeComposer(prefs.defaults);
+  updateCount();
+  try {
+    const h = await api('/health');
+    if (!h.keyConfigured) {
+      $('banner').style.display = 'block';
+      $('banner').textContent = 'Magic Hour is not connected yet. Add MAGIC_HOUR_API_KEY to your server environment and restart the app.';
+    }
+  } catch {}
+  await ensureUser();
+  await openLatestOrNew();
+  booted = true;
+})();
+</script>
+</body>
+</html>
